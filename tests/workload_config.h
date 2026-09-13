@@ -11,8 +11,8 @@ struct workload_config
 {
     double lookup_ratio = 0.8;
     double insert_ratio = 0.2;
-    std::size_t operations = 0;
-    std::size_t num_buckets = 1024;
+    std::size_t operations =  500000000;
+    std::size_t num_buckets = 1000000000;
 };
 
 inline std::string trim(const std::string& text)

@@ -4,12 +4,12 @@
 #include <cstdint>
 #include <vector>
 
-template<typename Key, typename Value, typename BucketType, typename HashFn>
-class linear_probing_table : public probing_table<Key, Value, BucketType, HashFn>
+template<std::size_t KeySize, std::size_t ValueSize, typename BucketType, typename HashFn>
+class linear_probing_table : public probing_table<KeySize, ValueSize, BucketType, HashFn>
 {
     public:
-        using key_type = Key;
-        using value_type = Value;
+        using key_type = typename probing_table<KeySize, ValueSize, BucketType, HashFn>::key_type;
+        using value_type = typename probing_table<KeySize, ValueSize, BucketType, HashFn>::value_type;
         using bucket_type = BucketType;
         using hash_function_type = HashFn;
 
@@ -17,11 +17,11 @@ class linear_probing_table : public probing_table<Key, Value, BucketType, HashFn
         static constexpr bool requires_addressed_bucket = false;
 
         explicit linear_probing_table(std::size_t num_buckets, uint64_t seed = 0)
-            : probing_table<Key, Value, BucketType, HashFn>(num_buckets, seed)
+            : probing_table<KeySize, ValueSize, BucketType, HashFn>(num_buckets, seed)
         {
         }
 
-        bool insert(Key key, Value value)
+        bool insert(key_type key, value_type value)
         {
             const std::size_t bucket_count = this->buckets_.size();
             if (bucket_count == 0)
@@ -43,7 +43,7 @@ class linear_probing_table : public probing_table<Key, Value, BucketType, HashFn
             return false;
         }
 
-        bool lookup(const Key& key, Value& value)
+        bool lookup(const key_type& key, value_type& value)
         {
             const std::size_t bucket_count = this->buckets_.size();
             if (bucket_count == 0)
@@ -69,12 +69,12 @@ class linear_probing_table : public probing_table<Key, Value, BucketType, HashFn
             return false;
         }
 
-        bool update(Key key, Value value)
+        bool update(key_type key, value_type value)
         {
             return insert(key, value);
         }
 
-        bool remove(const Key& key)
+        bool remove(const key_type& key)
         {
             const std::size_t bucket_count = this->buckets_.size();
             if (bucket_count == 0)
@@ -97,6 +97,11 @@ class linear_probing_table : public probing_table<Key, Value, BucketType, HashFn
                     return bucket.remove(key);
                 }
             }
+            return false;
+        }
+
+        bool resize()
+        {
             return false;
         }
 };

@@ -23,6 +23,9 @@ class bucket
             ValueType value,
             std::span<std::byte> evicted_key_out,
             std::span<std::byte> evicted_value_out) = 0;
+        virtual bool export_occupant(
+            std::span<std::byte> key_out,
+            std::span<std::byte> value_out) = 0;
         virtual ~bucket() = default;
 };
 
@@ -67,6 +70,7 @@ class chained_bucket : public bucket<KeyType, ValueType, NodeType>
             }
             return false;
         }
+        
         bool get(const KeyType& key, ValueType& value) override
         {
             for (const auto& n : nodes_)
@@ -82,6 +86,7 @@ class chained_bucket : public bucket<KeyType, ValueType, NodeType>
             }
             return false;
         }
+        
         bool contains(const KeyType& key) override
         {
             for (const auto& n : nodes_)
@@ -106,6 +111,12 @@ class chained_bucket : public bucket<KeyType, ValueType, NodeType>
             ValueType value,
             std::span<std::byte> evicted_key_out,
             std::span<std::byte> evicted_value_out) override
+        {
+            return false;
+        }
+        bool export_occupant(
+            std::span<std::byte> key_out,
+            std::span<std::byte> value_out) override
         {
             return false;
         }
@@ -203,6 +214,29 @@ class addressed_bucket : public bucket<KeyType, ValueType, NodeType>
                 node_->get_value().data(),
                 node_->get_value().size_bytes());
             node_.emplace(key, value);
+            return true;
+        }
+        bool export_occupant(
+            std::span<std::byte> key_out,
+            std::span<std::byte> value_out) override
+        {
+            if (!node_.has_value())
+            {
+                return false;
+            }
+            if (key_out.size() < NodeType::max_key_bytes
+                || value_out.size() < NodeType::max_value_bytes)
+            {
+                return false;
+            }
+            std::memcpy(
+                key_out.data(),
+                node_->get_key().data(),
+                node_->get_key().size_bytes());
+            std::memcpy(
+                value_out.data(),
+                node_->get_value().data(),
+                node_->get_value().size_bytes());
             return true;
         }
 };

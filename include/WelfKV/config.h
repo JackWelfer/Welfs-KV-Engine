@@ -8,7 +8,7 @@
 template<
     std::size_t KeySize = default_key_size,
     std::size_t ValueSize = default_value_size,
-    template<typename, typename, typename, typename> class TableTemplate = linear_probing_table,
+    template<std::size_t, std::size_t, typename, typename> class TableTemplate = swiss_table,
     template<typename, typename, typename> class BucketTemplate = addressed_bucket,
     template<typename> class HashFunctionTemplate = xxhash_function>
 struct store_config
@@ -21,7 +21,7 @@ struct store_config
     using node_type = node<KeySize, ValueSize>;
     using bucket_type = BucketTemplate<Key, Value, node_type>;
     using hash_function_type = HashFunctionTemplate<Key>;
-    using table_type = TableTemplate<Key, Value, bucket_type, hash_function_type>;
+    using table_type = TableTemplate<KeySize, ValueSize, bucket_type, hash_function_type>;
 
     static_assert(HashTable<table_type>);
     static_assert(

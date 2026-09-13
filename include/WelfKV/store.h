@@ -44,6 +44,6 @@ class Store
         }
         bool resize()
         {
-            return false;
+            return table_.resize();
         }
 };
